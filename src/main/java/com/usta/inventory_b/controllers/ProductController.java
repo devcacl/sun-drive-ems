@@ -14,6 +14,7 @@ import org.apache.http.util.EntityUtils;
 import org.json.JSONObject;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -31,6 +32,9 @@ public class ProductController {
 
     @Autowired
     private ProductService productService;
+
+    @Value("${IMGBB_API_KEY:}")
+    private String imgbbApiKey;
 
     @GetMapping
     public String viewProducts(Model model,
@@ -52,9 +56,8 @@ public class ProductController {
 
     @GetMapping("/new")
     public String ShowCreateForm(Model model) {
-        model.addAttribute("title", "Create Product");
         model.addAttribute("product", new ProductEntity());
-        model.addAttribute("activeMenu", "products");
+        prepareProductForm(model, "Create Product", "/products/new", "Save", false);
         return "products/newProduct";
     }
 
@@ -65,8 +68,7 @@ public class ProductController {
                               @RequestParam("foto")MultipartFile foto,
                               Model model,
                               RedirectAttributes redirectAttributes){
-        model.addAttribute("activeMenu","products");
-        model.addAttribute("title","Create Product");
+        prepareProductForm(model, "Create Product", "/products/new", "Save", false);
         if (foto == null || foto.isEmpty()){
             result.rejectValue("fotoUrl","foto.required", "You must upload a product image");
         }
@@ -94,6 +96,60 @@ public class ProductController {
 
     }
 
+    @GetMapping("/detail/{id}")
+    public String viewProductDetail(@PathVariable("id") Long id, Model model) {
+        model.addAttribute("product", productService.findById(id));
+        model.addAttribute("activeMenu", "products");
+        return "products/detailProduct";
+    }
+
+    @GetMapping("/edit/{id}")
+    public String showEditForm(@PathVariable("id") Long id, Model model) {
+        ProductEntity product = productService.findById(id);
+        model.addAttribute("product", product);
+        prepareProductForm(model, "Edit Product", "/products/edit/" + id, "Update", true);
+        return "products/newProduct";
+    }
+
+    @PostMapping("/edit/{id}")
+    public String updateProduct(@PathVariable("id") Long id,
+                                @Valid @ModelAttribute("product") ProductEntity product,
+                                BindingResult result,
+                                @RequestParam("foto") MultipartFile foto,
+                                Model model,
+                                RedirectAttributes redirectAttributes) {
+        ProductEntity existingProduct = productService.findById(id);
+        prepareProductForm(model, "Edit Product", "/products/edit/" + id, "Update", true);
+
+        if (result.hasErrors()) {
+            product.setIdProd(id);
+            product.setFotoUrl(existingProduct.getFotoUrl());
+            return "products/newProduct";
+        }
+
+        existingProduct.setNombreProd(product.getNombreProd());
+        existingProduct.setEstadoProd(product.getEstadoProd());
+        existingProduct.setCategoria(product.getCategoria());
+        existingProduct.setMarca(product.getMarca());
+        existingProduct.setPrecio(product.getPrecio());
+        existingProduct.setStock(product.getStock());
+
+        if (foto != null && !foto.isEmpty()) {
+            try {
+                existingProduct.setFotoUrl(saveImage(foto));
+            } catch (IOException e) {
+                model.addAttribute("ErrorImagen", e.getMessage());
+                product.setIdProd(id);
+                product.setFotoUrl(existingProduct.getFotoUrl());
+                return "products/newProduct";
+            }
+        }
+
+        productService.save(existingProduct);
+        redirectAttributes.addFlashAttribute("mensajeExito", "Product updated successfully");
+        return "redirect:/products";
+    }
+
     @GetMapping("/delete/{id}")
     public String deleteProduct(@PathVariable("id") Long id,
                                 RedirectAttributes redirectAttributes){
@@ -108,10 +164,13 @@ public class ProductController {
     }
 
     private String saveImage(MultipartFile imagen) throws IOException {
+        if (imgbbApiKey.isBlank()) {
+            throw new IOException("Image upload is not configured. Set the IMGBB_API_KEY environment variable.");
+        }
         try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
             HttpPost httpPost=new HttpPost("https://api.imgbb.com/1/upload");
             MultipartEntityBuilder builder= MultipartEntityBuilder.create();
-            builder.addTextBody("key","164a1ccdd91e86daad0aa9adb5261a61" , ContentType.TEXT_PLAIN);
+            builder.addTextBody("key", imgbbApiKey, ContentType.TEXT_PLAIN);
             builder.addBinaryBody("image", imagen.getInputStream(),ContentType.DEFAULT_BINARY, imagen.getOriginalFilename());
 
             HttpEntity multipart = builder.build();
@@ -134,6 +193,15 @@ public class ProductController {
             JSONObject data =jsonResponse.getJSONObject("data");
             return data.getString("url");
         }
+    }
+
+    private void prepareProductForm(Model model, String title, String formAction,
+                                    String submitLabel, boolean imageOptional) {
+        model.addAttribute("activeMenu", "products");
+        model.addAttribute("title", title);
+        model.addAttribute("formAction", formAction);
+        model.addAttribute("submitLabel", submitLabel);
+        model.addAttribute("imageOptional", imageOptional);
     }
 
 }
