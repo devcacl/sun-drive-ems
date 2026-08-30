@@ -20,7 +20,7 @@ public class UserServiceImpl implements UserService{
     }
 
     @Override
-    public UserEntity findByCedula(String cedula) {
+    public UserEntity findByCedula(Long cedula) {
         return userDao.findById(cedula)
                 .orElseThrow(() -> new RuntimeException("User not found"));
     }
@@ -34,5 +34,15 @@ public class UserServiceImpl implements UserService{
     public UserEntity findByEmail(String email) {
         return userDao.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found with email: " + email));
+    }
+
+    @Override
+    public boolean existsByEmail(String email) {
+        return userDao.existsByEmail(email);
+    }
+
+    @Override
+    public void delete(Long cedula) {
+        userDao.deleteById(cedula);
     }
 }

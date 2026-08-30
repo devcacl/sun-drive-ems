@@ -16,9 +16,9 @@ public class UserEntity implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @Id
-    @Size(max = 15)
-    @Column(name="cedula", length = 15)
-    private String cedula;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name="cedula")
+    private Long cedula;
 
     @NotBlank
     @Size(max = 50)

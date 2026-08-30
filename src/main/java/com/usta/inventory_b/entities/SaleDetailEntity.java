@@ -29,14 +29,14 @@ public class SaleDetailEntity implements Serializable {
 
     @NotNull
     @PositiveOrZero
-    @Digits(integer=8, fraction = 2)
-    @Column(name="precio_unit", precision = 10, scale = 2, nullable = false)
+    @Digits(integer=15, fraction = 2)
+    @Column(name="precio_unit", precision = 17, scale = 2, nullable = false)
     private BigDecimal precioUnit;
 
     @NotNull
     @PositiveOrZero
-    @Digits(integer=12, fraction = 2)
-    @Column(name="subtotal", precision = 14, scale = 2, nullable = false)
+    @Digits(integer=17, fraction = 2)
+    @Column(name="subtotal", precision = 19, scale = 2, nullable = false)
     private BigDecimal subtotal;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

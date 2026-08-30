@@ -11,4 +11,5 @@ public interface SaleService {
     public SaleEntity findById(Long id);
     public SaleEntity viewDetail(Long idVenta);
     public SaleEntity registerSale(SaleEntity venta);
+    public void cancelSale(Long id);
 }

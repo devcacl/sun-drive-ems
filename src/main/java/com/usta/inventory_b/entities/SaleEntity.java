@@ -31,8 +31,8 @@ public class SaleEntity implements Serializable {
 
     @NotNull
     @PositiveOrZero
-    @Digits(integer=12, fraction = 2)
-    @Column(name="total", precision = 14, scale = 2, nullable = false)
+    @Digits(integer=17, fraction = 2)
+    @Column(name="total", precision = 19, scale = 2, nullable = false)
     private BigDecimal total;
 
     @Column(name="estado_v", nullable = false)

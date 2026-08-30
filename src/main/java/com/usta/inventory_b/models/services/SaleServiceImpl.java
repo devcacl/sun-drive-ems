@@ -6,6 +6,7 @@ import com.usta.inventory_b.entities.SaleEntity;
 import com.usta.inventory_b.models.daos.ProductDao;
 import com.usta.inventory_b.models.daos.SaleDao;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -59,5 +60,18 @@ public class SaleServiceImpl implements SaleService {
         venta.setFecha(LocalDate.now());
         return saleDao.save(venta);
 
+    }
+
+    @Override
+    @Transactional
+    public void cancelSale(Long id) {
+        SaleEntity sale = saleDao.viewDetail(id)
+                .orElseThrow(() -> new RuntimeException("Sale not found"));
+        for (SaleDetailEntity detail : sale.getDetalleVentas()) {
+            ProductEntity product = detail.getProducto();
+            product.setStock(product.getStock() + detail.getCantidad());
+            productDao.save(product);
+        }
+        saleDao.delete(sale);
     }
 }
