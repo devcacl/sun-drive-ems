@@ -14,7 +14,7 @@
             <div class="product-form-header">
                 <div>
                     <p class="product-form-kicker">Inventory management</p>
-                    <h1 class="product-form-title">CREATE PRODUCT</h1>
+                    <h1 class="product-form-title" th:text="${title}">CREATE PRODUCT</h1>
                 </div>
                 <a th:href="@{/products}" class="header-back-link">
                     <i class="fa-solid fa-arrow-left"></i>
@@ -22,7 +22,7 @@
                 </a>
             </div>
 
-            <form th:action="@{/products/new}"
+            <form th:action="${formAction}"
                   th:object="${product}"
                   method="post"
                   enctype="multipart/form-data">
@@ -97,10 +97,11 @@
                     <div class="image-panel">
                         <div class="image-panel-header">
                             <p>Product image</p>
-                            <span>Preview</span>
+                            <span th:text="${imageOptional} ? 'Optional' : 'Required'">Preview</span>
                         </div>
                         <div class="image-preview-box">
-                            <img id="imagePreview" th:src="@{/images/notAvailable.jpg}">
+                            <img id="imagePreview"
+                                 th:src="${product.fotoUrl != null and !#strings.isEmpty(product.fotoUrl) ? product.fotoUrl : '/images/notAvailable.jpg'}">
                         </div>
                         <div class="upload-panel">
                             <label for="foto" class="custom-upload-btn">
@@ -114,7 +115,7 @@
                 </div>
                 <div class="form-actions">
                     <a th:href="@{/products}" class="btn-secondary">Cancel</a>
-                    <button type="submit" class="btn-primary">Save</button>
+                    <button type="submit" class="btn-primary" th:text="${submitLabel}">Save</button>
                 </div>
             </form>
         </section>
