@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="layout/layout :: head"></head>
+<head th:replace="~{layout/layout :: head}"></head>
 <body class="min-h-screen bg-black text-white"
       th:style="'background-image: linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.55)), url(' + @{/images/indexImage.png} + '); background-size: cover; background-position: center; background-repeat: no-repeat; background-attachment: fixed;'">
 <div class="flex min-h-screen">
-    <aside th:replace="layout/layout :: sidebar"></aside>
+    <aside th:replace="~{layout/layout :: sidebar}"></aside>
     <main class="flex-1 px-8 py-6">
         <section class="w-full max-w-6xl mx-auto rounded-[28px] bg-[rgba(30,30,30,0.50)] backdrop-blur-md border border-white/20 shadow-2xl p-6">
             <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 mb-6">

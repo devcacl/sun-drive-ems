@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="layout/layout :: head"></head>
+<head th:replace="~{layout/layout :: head}"></head>
 <body class="min-h-screen bg-black text-white"
       th:style="'background-image: linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.50)), url(' + @{/images/indexImage.png} + '); background-size: cover; background-position: center; background-repeat: no-repeat; background-attachment: fixed;'">
 
 <div class="flex min-h-screen">
-    <aside th:replace="layout/layout :: sidebar"></aside>
+    <aside th:replace="~{layout/layout :: sidebar}"></aside>
     <main class="flex-1 px-8 py-6">
 
         <div th:if="${mensajeExito}" id = "alertSuccess"  class = "fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-green-600 text-white px-6 py-3 rounded-xl shadow-xl font-semibold transition-all duration-500">
