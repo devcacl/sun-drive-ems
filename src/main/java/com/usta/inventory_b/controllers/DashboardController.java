@@ -1,37 +1,25 @@
 package com.usta.inventory_b.controllers;
 
-import com.usta.inventory_b.entities.SaleEntity;
-import com.usta.inventory_b.models.services.ProductService;
-import com.usta.inventory_b.models.services.SaleService;
-import com.usta.inventory_b.models.services.UserService;
+import com.usta.inventory_b.entities.ProductEntity;
+import com.usta.inventory_b.models.services.DashboardService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-import java.math.BigDecimal;
-import java.util.List;
+import java.time.LocalDate;
 
 @Controller
 public class DashboardController {
-    private final ProductService productService;
-    private final UserService userService;
-    private final SaleService saleService;
+    private final DashboardService dashboardService;
 
-    public DashboardController(ProductService productService, UserService userService, SaleService saleService) {
-        this.productService = productService;
-        this.userService = userService;
-        this.saleService = saleService;
+    public DashboardController(DashboardService dashboardService) {
+        this.dashboardService = dashboardService;
     }
 
     @GetMapping("/dashboard")
     public String dashboard(Model model) {
-        List<SaleEntity> sales = saleService.listAll();
-        BigDecimal revenue = sales.stream().map(SaleEntity::getTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
-        model.addAttribute("productCount", productService.ListAll().size());
-        model.addAttribute("userCount", userService.listAllUsers().size());
-        model.addAttribute("saleCount", sales.size());
-        model.addAttribute("revenue", revenue);
-        model.addAttribute("recentSales", sales.stream().sorted((a, b) -> b.getIdVenta().compareTo(a.getIdVenta())).limit(5).toList());
+        model.addAttribute("data", dashboardService.load(LocalDate.now()));
+        model.addAttribute("lowStockThreshold", ProductEntity.LOW_STOCK_THRESHOLD);
         model.addAttribute("activeMenu", "dashboard");
         return "dashboard";
     }
