@@ -22,7 +22,12 @@ RUN groupadd --system app && useradd --system --gid app app
 COPY --from=build /workspace/target/*.jar app.jar
 USER app
 
+# JVM flags sized for small containers (e.g. Render free, 512 MB). They live in
+# JAVA_TOOL_OPTIONS instead of the ENTRYPOINT so the platform can override them
+# without rebuilding: flags on the java command line would win over the variable.
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=60 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1"
+
 # The platform can override the port with the PORT variable.
 ENV PORT=8080
 EXPOSE 8080
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "/app/app.jar"]
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]
