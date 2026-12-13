@@ -14,5 +14,8 @@ public interface ProductService {
     public List<ProductEntity> searchByName(String nombre);
 
     List<ProductEntity> filterProducts(String name, String categoria, String marca, Long idProd);
+    ProductEntity toggleStatus(Long id);
+    List<ProductEntity> findLowStock();
+    List<ProductEntity> findSellable();
 
 }

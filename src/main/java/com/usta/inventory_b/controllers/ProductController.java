@@ -49,6 +49,8 @@ public class ProductController {
         model.addAttribute("nombreProd", nombreProd);
         model.addAttribute("categoria", categoria);
         model.addAttribute("marca", marca);
+        model.addAttribute("lowStockCount", products.stream().filter(ProductEntity::isLowStock).count());
+        model.addAttribute("lowStockThreshold", ProductEntity.LOW_STOCK_THRESHOLD);
         return "products/listProducts";
     }
 
@@ -150,7 +152,16 @@ public class ProductController {
         return "redirect:/products";
     }
 
-    @GetMapping("/delete/{id}")
+    /** Inactive products stay in the inventory and in old sales but can no longer be sold. */
+    @PostMapping("/toggle/{id}")
+    public String toggleStatus(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
+        ProductEntity product = productService.toggleStatus(id);
+        redirectAttributes.addFlashAttribute("mensajeExito",
+                product.getNombreProd() + (product.isActive() ? " activated" : " deactivated"));
+        return "redirect:/products";
+    }
+
+    @PostMapping("/delete/{id}")
     public String deleteProduct(@PathVariable("id") Long id,
                                 RedirectAttributes redirectAttributes){
         try {
@@ -158,7 +169,7 @@ public class ProductController {
             redirectAttributes.addFlashAttribute("mensajeExito", "Product deleted successfully");
         } catch (DataIntegrityViolationException e) {
             redirectAttributes.addFlashAttribute("mensajeError",
-                    "The product cannot be deleted because it is linked to one or more sales.");
+                    "The product cannot be deleted because it is linked to one or more sales. Deactivate it instead.");
         }
         return "redirect:/products";
     }

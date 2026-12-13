@@ -24,11 +24,19 @@
                         Manage vehicles and energy products
                     </p>
                 </div>
-                <a th:href="@{/products/new}" class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#b91c1c] to-[#ef4444] px-5 py-3 font-semibold shadow-lg shadow-red-950/40 transition hover:from-[#991b1b] hover:to-[#dc2626]">
+                <a th:if="${isAdmin}" th:href="@{/products/new}" class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#b91c1c] to-[#ef4444] px-5 py-3 font-semibold shadow-lg shadow-red-950/40 transition hover:from-[#991b1b] hover:to-[#dc2626]">
                     <i class="fa-solid fa-plus"></i>
                     <span>New Product</span>
                 </a>
 
+            </div>
+
+            <div th:if="${lowStockCount > 0}" class="mb-6 flex items-start gap-3 rounded-2xl border border-amber-300/25 bg-amber-500/15 px-5 py-4 text-amber-100">
+                <i class="fa-solid fa-triangle-exclamation mt-1"></i>
+                <p>
+                    <span class="font-semibold" th:text="${lowStockCount} + ' product(s) with low stock'">2 product(s) with low stock</span>
+                    <span class="text-amber-100/80" th:text="'(' + ${lowStockThreshold} + ' units or fewer). Restock them soon.'">(5 units or fewer).</span>
+                </p>
             </div>
 
             <form th:action="@{/products}" method="get" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-6 gap-4 mb-8 items-end">
@@ -70,14 +78,17 @@
                         <h2 class="text-md tracking-[0.18em] font-semibold" th:text="${product.nombreProd}">Model S</h2>
                     </div>
 
-                    <div class="bg-white/90 h-[220px] flex items-center justify-center overflow-hidden">
+                    <div class="relative bg-white/90 h-[220px] flex items-center justify-center overflow-hidden">
+                        <span th:if="${product.outOfStock}" class="absolute left-3 top-3 rounded-full bg-red-600 px-3 py-1 text-xs font-bold tracking-[0.15em] text-white shadow-lg">AGOTADO</span>
+                        <span th:if="${product.lowStock and !product.outOfStock}" class="absolute left-3 top-3 rounded-full bg-amber-500 px-3 py-1 text-xs font-bold tracking-[0.15em] text-black shadow-lg">LOW STOCK</span>
+                        <span th:unless="${product.active}" class="absolute right-3 top-3 rounded-full bg-black/70 px-3 py-1 text-xs font-bold tracking-[0.15em] text-white shadow-lg">INACTIVE</span>
                         <img th:if="${product.fotoUrl != null and !#strings.isEmpty(product.fotoUrl) and !#strings.equalsIgnoreCase(product.fotoUrl, 'null')}"
                              th:src="${product.fotoUrl}"
                              th:alt="${product.nombreProd}"
                              onerror="this.onerror=null;this.src='/images/notAvailable.jpg';"
                              class="block h-full w-full object-cover">
                         <img th:unless="${product.fotoUrl != null and !#strings.isEmpty(product.fotoUrl) and !#strings.equalsIgnoreCase(product.fotoUrl, 'null')}"
-                             th:src="@{/static/images/renault4.jpg}"
+                             th:src="@{/images/notAvailable.jpg}"
                              alt="Product Image"
                              class="block h-full w-full object-cover">
                     </div>
@@ -103,28 +114,43 @@
                             </div>
                             <div class="rounded-2xl bg-black/20 p-4">
                                 <p class="text-white/60 tracking-[0.12em] mb-1">STOCK</p>
-                                <p class="font-semibold" th:text="${product.stock}">0</p>
+                                <p class="font-semibold" th:text="${product.stock}"
+                                   th:classappend="${product.outOfStock} ? ' text-red-300' : (${product.lowStock} ? ' text-amber-200' : '')">0</p>
                             </div>
                         </div>
 
                         <div class="flex items-center justify-between rounded-2xl bg-black/20 px-4 py-3">
                             <span class="text-white/60 tracking-[0.12em] text-sm">STATUS</span>
-                            <span class="px-3 py-1 rounded-full text-sm font-semibold bg-lime-500/20 text-lime-200"
-                                  th:text="${product.estadoProd}">ACTIVE</span>
+                            <span class="px-3 py-1 rounded-full text-sm font-semibold"
+                                  th:classappend="${product.active} ? ' bg-lime-500/20 text-lime-200' : ' bg-red-500/20 text-red-200'"
+                                  th:text="${product.active} ? 'ACTIVE' : 'INACTIVE'">ACTIVE</span>
                         </div>
 
-                        <div class="grid grid-cols-3 gap-3 pt-2">
+                        <div th:if="${isAdmin}" class="grid grid-cols-2 gap-3 pt-2">
                             <a th:href="@{/products/edit/{id}(id=${product.idProd})}" class="rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 transition px-4 py-3 text-sm font-semibold tracking-[0.1em] text-center">
                                 Edit
                             </a>
                             <a th:href="@{/products/detail/{id}(id=${product.idProd})}" class="rounded-2xl bg-gradient-to-r from-[#b91c1c] to-[#ef4444] border border-red-400/20 transition px-4 py-3 text-sm font-semibold tracking-[0.1em] text-center shadow-md shadow-red-950/30 hover:from-[#991b1b] hover:to-[#dc2626]">
                                 Details
                             </a>
+                            <form th:action="@{/products/toggle/{id}(id=${product.idProd})}" method="post">
+                                <button type="submit"
+                                        class="w-full rounded-2xl bg-black/30 hover:bg-black/45 border border-white/10 transition px-4 py-3 text-sm font-semibold tracking-[0.1em] text-center"
+                                        th:classappend="${product.active} ? ' text-amber-200' : ' text-lime-200'"
+                                        th:text="${product.active} ? 'Deactivate' : 'Activate'">Deactivate</button>
+                            </form>
                             <button type="button"
-                                    th:attr="onclick='confirmarEliminar(' + ${product.idProd} + ', &quot;' + ${product.nombreProd} + '&quot;)'"
+                                    th:data-id="${product.idProd}"
+                                    th:data-name="${product.nombreProd}"
+                                    onclick="confirmarEliminar(this.dataset.id, this.dataset.name)"
                                     class="rounded-2xl bg-black/30 hover:bg-black/45 border border-white/10 transition px-4 py-3 text-sm font-semibold tracking-[0.1em] text-center text-red-200">
                                 Delete
                             </button>
+                        </div>
+                        <div th:unless="${isAdmin}" class="pt-2">
+                            <a th:href="@{/products/detail/{id}(id=${product.idProd})}" class="block rounded-2xl bg-gradient-to-r from-[#b91c1c] to-[#ef4444] border border-red-400/20 transition px-4 py-3 text-sm font-semibold tracking-[0.1em] text-center shadow-md shadow-red-950/30 hover:from-[#991b1b] hover:to-[#dc2626]">
+                                Details
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -170,11 +196,12 @@
                     class="inline-flex h-12 items-center justify-center rounded-xl border border-white/15 bg-white/10 px-5 font-semibold text-white transition hover:bg-white/20">
                 Cancel
             </button>
-            <a id="btnConfirmarDelete"
-               href="#"
-               class="inline-flex h-12 items-center justify-center rounded-xl bg-gradient-to-r from-[#991b1b] to-[#ef4444] px-5 font-semibold text-white shadow-lg shadow-red-950/40 transition hover:from-[#7f1d1d] hover:to-[#dc2626]">
-                Confirm delete
-            </a>
+            <form id="formConfirmarDelete" th:action="@{/products/delete/0}" method="post">
+                <button type="submit"
+                        class="inline-flex h-12 w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#991b1b] to-[#ef4444] px-5 font-semibold text-white shadow-lg shadow-red-950/40 transition hover:from-[#7f1d1d] hover:to-[#dc2626]">
+                    Confirm delete
+                </button>
+            </form>
         </div>
     </div>
 </div>
@@ -210,7 +237,7 @@
     });
 
     function confirmarEliminar(id, nombre) {
-        document.getElementById('btnConfirmarDelete').href = '/products/delete/' + id;
+        document.getElementById('formConfirmarDelete').action = '/products/delete/' + encodeURIComponent(id);
         document.getElementById('modalDeleteCode').textContent = id;
         document.getElementById('modalDeleteTitle').textContent = nombre;
 

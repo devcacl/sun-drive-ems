@@ -50,8 +50,8 @@
                             <label>Status</label>
                             <select th:field="*{estadoProd}" required>
                                 <option value="">Select</option>
-                                <option value="Available">Available</option>
-                                <option value="Out of Stock">Out Of Stock</option>
+                                <option value="Active">Active</option>
+                                <option value="Inactive">Inactive</option>
                             </select>
                             <small th:if="${#fields.hasErrors('estadoProd')}" th:errors="*{estadoProd}" class="text-sm text-red-300"></small>
                         </div>
