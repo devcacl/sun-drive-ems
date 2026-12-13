@@ -16,7 +16,8 @@ public class RoleInitializer {
     @Order(1)
     ApplicationRunner initializeRoles(RoleService roleService) {
         return arguments -> {
-            List<String> requiredRoles = List.of("Admin", "Seller", "Client");
+            // The requirements define two roles: ADMIN and VENDEDOR (stored as "Seller").
+            List<String> requiredRoles = List.of("Admin", "Seller");
             List<String> currentRoles = roleService.listAll().stream()
                     .map(RoleEntity::getRol)
                     .map(String::toLowerCase)

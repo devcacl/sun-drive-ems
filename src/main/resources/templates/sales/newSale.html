@@ -1,1 +1,182 @@
-<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{layout/layout :: head}"></head><body class="min-h-screen bg-[#07090d] text-white"><div class="flex min-h-screen"><aside th:replace="~{layout/layout :: sidebar}"></aside><main class="flex-1 px-6 py-8 lg:px-10"><section class="mx-auto w-full max-w-3xl rounded-[28px] border border-white/15 bg-white/[0.055] p-7 shadow-2xl backdrop-blur-xl"><div class="mb-7 flex justify-between"><div><p class="font-data text-xs tracking-[.25em] text-red-200">NEW TRANSACTION</p><h1 class="mt-2 text-3xl font-light tracking-[.16em]">REGISTER SALE</h1></div><a th:href="@{/sales}" class="rounded-xl border border-white/20 px-4 py-3">Back</a></div><div th:if="${mensajeError}" class="mb-5 rounded-xl bg-red-500/20 px-4 py-3 text-red-100" th:text="${mensajeError}"></div><form th:action="@{/sales/new}" method="post" class="space-y-5"><label class="block text-sm text-white/75">Customer / user<select name="cedula" required class="mt-2 h-12 w-full rounded-xl border border-white/20 bg-black/25 px-4 text-white"><option value="">Select a user</option><option th:each="user : ${users}" th:value="${user.cedula}" th:text="${user.nombreUsuario + ' ' + user.apellidoUsuario + ' · ' + user.cedula}"></option></select></label><label class="block text-sm text-white/75">Product<select name="productId" required class="mt-2 h-12 w-full rounded-xl border border-white/20 bg-black/25 px-4 text-white"><option value="">Select a product</option><option th:each="product : ${products}" th:value="${product.idProd}" th:text="${product.nombreProd + ' · Stock: ' + product.stock + ' · $' + product.precio}"></option></select></label><label class="block text-sm text-white/75">Quantity<input name="quantity" type="number" min="1" required class="mt-2 h-12 w-full rounded-xl border border-white/20 bg-black/25 px-4 text-white"></label><p class="rounded-xl border border-white/10 bg-black/20 p-4 text-sm text-white/65">The price is taken from the product and inventory is deducted automatically when you register the sale.</p><div class="flex justify-end gap-3"><a th:href="@{/sales}" class="rounded-xl border border-white/20 px-5 py-3">Cancel</a><button class="rounded-xl bg-gradient-to-r from-[#b91c1c] to-[#ef4444] px-6 py-3 font-semibold">Register sale</button></div></form></section></main></div></body></html>
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/layout :: head}"></head>
+<body class="min-h-screen bg-[#07090d] text-white">
+<div class="flex min-h-screen">
+    <aside th:replace="~{layout/layout :: sidebar}"></aside>
+    <main class="flex-1 px-6 py-8 lg:px-10">
+        <section class="mx-auto w-full max-w-5xl rounded-[28px] border border-white/15 bg-white/[0.055] p-7 shadow-2xl backdrop-blur-xl">
+            <div class="mb-7 flex justify-between">
+                <div>
+                    <p class="font-data text-xs tracking-[.25em] text-red-200">NEW TRANSACTION</p>
+                    <h1 class="mt-2 text-3xl font-light tracking-[.16em]">REGISTER SALE</h1>
+                </div>
+                <a th:href="@{/sales}" class="h-fit rounded-xl border border-white/20 px-4 py-3">Back</a>
+            </div>
+
+            <div th:if="${mensajeError}" class="mb-5 rounded-xl bg-red-500/20 px-4 py-3 text-red-100" th:text="${mensajeError}"></div>
+
+            <div th:if="${#lists.isEmpty(products)}" class="mb-5 rounded-xl border border-amber-300/25 bg-amber-500/15 px-4 py-3 text-amber-100">
+                There are no active products with stock to sell right now.
+            </div>
+
+            <form id="saleForm" th:action="@{/sales/new}" th:object="${saleForm}" method="post" class="space-y-5">
+                <div class="rounded-2xl bg-black/20 p-5">
+                    <p class="text-xs tracking-[.15em] text-white/60">SELLER</p>
+                    <p class="mt-2 font-semibold" th:text="${currentUser != null} ? ${currentUser.fullName} : ''">Seller</p>
+                    <p class="mt-1 text-xs text-white/50">The sale is registered under your account.</p>
+                </div>
+
+                <div class="overflow-x-auto rounded-2xl border border-white/10">
+                    <table class="w-full min-w-[680px] text-left">
+                        <thead class="bg-white/10 text-xs tracking-[.15em] text-white/65">
+                        <tr>
+                            <th class="px-5 py-4">PRODUCT</th>
+                            <th class="w-32">QUANTITY</th>
+                            <th class="w-40 text-right">SUBTOTAL</th>
+                            <th class="w-16 px-5"></th>
+                        </tr>
+                        </thead>
+                        <tbody id="saleLines">
+                        <tr th:each="line, iter : *{lines}" class="sale-line border-t border-white/10">
+                            <td class="px-5 py-3">
+                                <select th:name="|lines[${iter.index}].productId|" required
+                                        class="line-product h-12 w-full rounded-xl border border-white/20 bg-black/25 px-4 text-white">
+                                    <option value="">Select a product</option>
+                                    <option th:each="product : ${products}"
+                                            th:value="${product.idProd}"
+                                            th:selected="${line.productId == product.idProd}"
+                                            th:data-price="${product.precio}"
+                                            th:data-stock="${product.stock}"
+                                            th:text="${product.nombreProd + ' · ' + product.marca + ' · Stock: ' + product.stock + ' · $' + #numbers.formatDecimal(product.precio, 1, 'COMMA', 2, 'POINT')}"></option>
+                                </select>
+                            </td>
+                            <td class="py-3 pr-3">
+                                <input type="number" min="1" step="1" required
+                                       th:name="|lines[${iter.index}].quantity|"
+                                       th:value="${line.quantity != null} ? ${line.quantity} : 1"
+                                       class="line-quantity h-12 w-full rounded-xl border border-white/20 bg-black/25 px-4 text-white">
+                            </td>
+                            <td class="line-subtotal py-3 text-right font-semibold text-green-200">$ 0.00</td>
+                            <td class="px-5 py-3 text-right">
+                                <button type="button" class="remove-line rounded-lg border border-red-300/30 px-3 py-2 text-sm text-red-200" aria-label="Remove line">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        </tbody>
+                        <tfoot>
+                        <tr class="border-t border-white/20 bg-white/[0.04]">
+                            <td class="px-5 py-4">
+                                <button type="button" id="addLine" class="rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold transition hover:bg-white/20">
+                                    <i class="fa-solid fa-plus"></i> Add product
+                                </button>
+                            </td>
+                            <td class="text-right text-xs tracking-[.15em] text-white/65">TOTAL</td>
+                            <td id="saleTotal" class="py-4 text-right text-xl font-semibold text-green-200">$ 0.00</td>
+                            <td></td>
+                        </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <p id="stockWarning" class="hidden rounded-xl border border-amber-300/25 bg-amber-500/15 p-4 text-sm text-amber-100"></p>
+
+                <p class="rounded-xl border border-white/10 bg-black/20 p-4 text-sm text-white/65">
+                    Prices come from the product and the total is calculated again when the sale is saved.
+                    Stock is checked and deducted automatically; if any product lacks stock, nothing is saved.
+                </p>
+
+                <div class="flex justify-end gap-3">
+                    <a th:href="@{/sales}" class="rounded-xl border border-white/20 px-5 py-3">Cancel</a>
+                    <button type="submit" class="rounded-xl bg-gradient-to-r from-[#b91c1c] to-[#ef4444] px-6 py-3 font-semibold"
+                            th:disabled="${#lists.isEmpty(products)}">Register sale</button>
+                </div>
+            </form>
+        </section>
+    </main>
+</div>
+
+<script>
+    (function () {
+        const body = document.getElementById('saleLines');
+        const totalCell = document.getElementById('saleTotal');
+        const warning = document.getElementById('stockWarning');
+        const money = new Intl.NumberFormat('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+        // Field names must stay lines[0], lines[1], ... with no gaps so Spring binds every row.
+        function renumber() {
+            body.querySelectorAll('.sale-line').forEach(function (row, index) {
+                row.querySelector('.line-product').name = 'lines[' + index + '].productId';
+                row.querySelector('.line-quantity').name = 'lines[' + index + '].quantity';
+            });
+        }
+
+        // The preview only helps the seller; the server recalculates and validates everything.
+        function recalculate() {
+            let total = 0;
+            const requested = {};
+            body.querySelectorAll('.sale-line').forEach(function (row) {
+                const option = row.querySelector('.line-product').selectedOptions[0];
+                const quantityInput = row.querySelector('.line-quantity');
+                const quantity = parseInt(quantityInput.value, 10) || 0;
+                let subtotal = 0;
+                if (option && option.value) {
+                    const price = parseFloat(option.dataset.price) || 0;
+                    quantityInput.max = option.dataset.stock;
+                    subtotal = price * quantity;
+                    requested[option.value] = requested[option.value] || {name: option.text.split(' · ')[0], stock: parseInt(option.dataset.stock, 10), quantity: 0};
+                    requested[option.value].quantity += quantity;
+                } else {
+                    quantityInput.removeAttribute('max');
+                }
+                row.querySelector('.line-subtotal').textContent = '$ ' + money.format(subtotal);
+                total += subtotal;
+            });
+            totalCell.textContent = '$ ' + money.format(total);
+
+            const short = Object.values(requested).filter(function (item) { return item.quantity > item.stock; });
+            if (short.length) {
+                warning.textContent = 'Not enough stock: ' + short.map(function (item) {
+                    return item.name + ' (' + item.stock + ' available, ' + item.quantity + ' requested)';
+                }).join(', ') + '.';
+                warning.classList.remove('hidden');
+            } else {
+                warning.classList.add('hidden');
+            }
+        }
+
+        document.getElementById('addLine').addEventListener('click', function () {
+            const first = body.querySelector('.sale-line');
+            const row = first.cloneNode(true);
+            row.querySelector('.line-product').value = '';
+            row.querySelector('.line-quantity').value = 1;
+            body.appendChild(row);
+            renumber();
+            recalculate();
+        });
+
+        body.addEventListener('click', function (event) {
+            const button = event.target.closest('.remove-line');
+            if (!button) {
+                return;
+            }
+            const rows = body.querySelectorAll('.sale-line');
+            const row = button.closest('.sale-line');
+            if (rows.length === 1) {
+                row.querySelector('.line-product').value = '';
+                row.querySelector('.line-quantity').value = 1;
+            } else {
+                row.remove();
+            }
+            renumber();
+            recalculate();
+        });
+
+        body.addEventListener('change', recalculate);
+        body.addEventListener('input', recalculate);
+        recalculate();
+    })();
+</script>
+</body>
+</html>

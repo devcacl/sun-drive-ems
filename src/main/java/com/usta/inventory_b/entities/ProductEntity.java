@@ -3,6 +3,7 @@ package com.usta.inventory_b.entities;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.ToString;
 
 import java.io.Serializable;
@@ -56,8 +57,32 @@ public class ProductEntity implements Serializable {
     @Column(name ="foto_url", length = 200)
     private String fotoUrl;
 
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     @OneToMany(mappedBy = "producto", fetch = FetchType.LAZY)
     private List<SaleDetailEntity> detalles = new ArrayList<>();
 
     public ProductEntity(){}
+
+    /** Products at or below this stock raise a low-stock alert (requirement: stock <= 5). */
+    public static final int LOW_STOCK_THRESHOLD = 5;
+    public static final String STATUS_ACTIVE = "Active";
+    public static final String STATUS_INACTIVE = "Inactive";
+
+    /**
+     * Only "Inactive" turns a product off. Older rows used "Available" or "Out of Stock" as the
+     * status; both still count as active, because being sold out is shown from the stock itself.
+     */
+    public boolean isActive() {
+        return !STATUS_INACTIVE.equalsIgnoreCase(estadoProd);
+    }
+
+    /** "Agotado": no units left. */
+    public boolean isOutOfStock() {
+        return stock != null && stock == 0;
+    }
+
+    public boolean isLowStock() {
+        return stock != null && stock <= LOW_STOCK_THRESHOLD;
+    }
 }

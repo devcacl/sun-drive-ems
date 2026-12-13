@@ -1,6 +1,7 @@
 package com.usta.inventory_b.models.services;
 
 import com.usta.inventory_b.entities.RoleEntity;
+import com.usta.inventory_b.exceptions.ResourceNotFoundException;
 import com.usta.inventory_b.models.daos.RoleDao;
 import org.springframework.stereotype.Service;
 
@@ -21,7 +22,7 @@ public class RoleServiceImpl implements RoleService {
 
     @Override
     public RoleEntity findById(Long id) {
-        return roleDao.findById(id).orElseThrow(() -> new RuntimeException("Role not found"));
+        return roleDao.findById(id).orElseThrow(() -> new ResourceNotFoundException("Role not found"));
     }
 
     @Override

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+    Shared card for the error pages. It does not use the sidebar on purpose: an error page must
+    render even when the failure happened while building the normal page model.
+-->
+<main th:fragment="card(code, title, message, icon)" class="flex min-h-screen items-center justify-center px-6 py-10">
+    <section class="w-full max-w-lg rounded-[28px] border border-white/15 bg-white/[0.055] p-8 text-center shadow-2xl backdrop-blur-xl">
+        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-xl border border-white/12 bg-white/10 text-xl text-red-200">
+            <i class="fa-solid" th:classappend="${icon}"></i>
+        </div>
+        <p class="mt-5 font-data text-xs tracking-[.25em] text-red-200" th:text="'ERROR ' + ${code}">ERROR</p>
+        <h1 class="mt-2 text-3xl font-light tracking-[.16em]" th:text="${title}">Something went wrong</h1>
+        <p class="mt-4 text-white/70" th:text="${message}">Message</p>
+        <div class="mt-8 flex flex-wrap justify-center gap-3">
+            <a th:href="@{/}"
+               class="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#b91c1c] to-[#ef4444] px-6 py-3 font-semibold shadow-lg shadow-red-950/40 transition hover:from-[#991b1b] hover:to-[#dc2626]">
+                <i class="fa-solid fa-house"></i>
+                <span>Go to home</span>
+            </a>
+            <a href="javascript:history.back()"
+               class="inline-flex items-center justify-center rounded-xl border border-white/25 bg-white/[0.06] px-6 py-3 font-semibold transition hover:bg-white/[0.12]">
+                Go back
+            </a>
+        </div>
+        <p class="mt-8 text-xs tracking-[0.28em] font-brand text-white/50">SUN &amp; DRIVE</p>
+    </section>
+</main>
+</body>
+</html>

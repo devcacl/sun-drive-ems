@@ -1,1 +1,160 @@
-<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{layout/layout :: head}"></head><body class="min-h-screen bg-[#07090d] text-white"><div class="flex min-h-screen"><aside th:replace="~{layout/layout :: sidebar}"></aside><main class="flex-1 px-6 py-8 lg:px-10"><section class="mx-auto w-full max-w-7xl"><div class="mb-8"><p class="font-data text-xs tracking-[.25em] text-red-200">OPERATIONS OVERVIEW</p><h1 class="mt-2 text-3xl font-light tracking-[.18em]">DASHBOARD</h1></div><div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4"><article class="rounded-[24px] border border-white/15 bg-white/[0.055] p-6 shadow-xl backdrop-blur-xl"><p class="text-sm tracking-[.15em] text-white/60">PRODUCTS</p><p class="mt-4 text-4xl font-semibold" th:text="${productCount}">0</p></article><article class="rounded-[24px] border border-white/15 bg-white/[0.055] p-6 shadow-xl backdrop-blur-xl"><p class="text-sm tracking-[.15em] text-white/60">USERS</p><p class="mt-4 text-4xl font-semibold" th:text="${userCount}">0</p></article><article class="rounded-[24px] border border-white/15 bg-white/[0.055] p-6 shadow-xl backdrop-blur-xl"><p class="text-sm tracking-[.15em] text-white/60">SALES</p><p class="mt-4 text-4xl font-semibold" th:text="${saleCount}">0</p></article><article class="rounded-[24px] border border-green-300/20 bg-green-400/10 p-6 shadow-xl backdrop-blur-xl"><p class="text-sm tracking-[.15em] text-green-100/70">REVENUE</p><p class="mt-4 break-all text-2xl font-semibold leading-tight text-green-200 sm:text-3xl xl:text-4xl" th:text="${'$ ' + revenue}">$ 0</p></article></div><section class="mt-7 rounded-[28px] border border-white/15 bg-white/[0.055] p-6 shadow-xl backdrop-blur-xl"><div class="mb-5 flex items-center justify-between"><h2 class="text-xl font-semibold">Recent sales</h2><a th:href="@{/sales}" class="text-sm text-red-200">View all sales</a></div><div class="overflow-x-auto"><table class="w-full text-left"><thead class="text-xs tracking-[.15em] text-white/60"><tr><th class="py-3">SALE</th><th>DATE</th><th>USER</th><th class="text-right">TOTAL</th></tr></thead><tbody><tr th:each="sale : ${recentSales}" class="border-t border-white/10"><td class="py-4" th:text="${'#' + sale.idVenta}"></td><td th:text="${sale.fecha}"></td><td th:text="${sale.usuario.nombreUsuario + ' ' + sale.usuario.apellidoUsuario}"></td><td class="text-right font-semibold text-green-200" th:text="${'$ ' + sale.total}"></td></tr><tr th:if="${#lists.isEmpty(recentSales)}"><td colspan="4" class="py-10 text-center text-white/60">No sales to show yet.</td></tr></tbody></table></div></section></section></main></div></body></html>
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/layout :: head}"></head>
+<body class="min-h-screen bg-[#07090d] text-white">
+<div class="flex min-h-screen">
+    <aside th:replace="~{layout/layout :: sidebar}"></aside>
+    <main class="flex-1 px-6 py-8 lg:px-10">
+        <section class="mx-auto w-full max-w-7xl">
+            <div class="mb-8">
+                <p class="font-data text-xs tracking-[.25em] text-red-200">OPERATIONS OVERVIEW</p>
+                <h1 class="mt-2 text-3xl font-light tracking-[.18em]">DASHBOARD</h1>
+            </div>
+
+            <!-- KPIs -->
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+                <article class="rounded-[24px] border border-green-300/20 bg-green-400/10 p-6 shadow-xl backdrop-blur-xl">
+                    <p class="text-sm tracking-[.15em] text-green-100/70">TOTAL SOLD</p>
+                    <p class="mt-4 break-all text-2xl font-semibold leading-tight text-green-200 sm:text-3xl"
+                       th:text="${'$ ' + #numbers.formatDecimal(data.totalSold, 1, 'COMMA', 2, 'POINT')}">$ 0</p>
+                    <p class="mt-2 text-xs text-green-100/60">Completed sales only</p>
+                </article>
+                <article class="rounded-[24px] border border-white/15 bg-white/[0.055] p-6 shadow-xl backdrop-blur-xl">
+                    <p class="text-sm tracking-[.15em] text-white/60">SALES</p>
+                    <p class="mt-4 text-4xl font-semibold" th:text="${data.completedSales}">0</p>
+                    <p class="mt-2 text-xs text-white/50" th:text="${data.cancelledSales} + ' cancelled'">0 cancelled</p>
+                </article>
+                <article class="rounded-[24px] border p-6 shadow-xl backdrop-blur-xl"
+                         th:classappend="${#lists.isEmpty(data.lowStockProducts)} ? ' border-white/15 bg-white/[0.055]' : ' border-amber-300/25 bg-amber-500/15'">
+                    <p class="text-sm tracking-[.15em] text-white/60">LOW STOCK</p>
+                    <p class="mt-4 text-4xl font-semibold"
+                       th:classappend="${#lists.isEmpty(data.lowStockProducts)} ? '' : ' text-amber-200'"
+                       th:text="${#lists.size(data.lowStockProducts)}">0</p>
+                    <p class="mt-2 text-xs text-white/50" th:text="'Products with ' + ${lowStockThreshold} + ' units or fewer'">Products with 5 units or fewer</p>
+                </article>
+                <article class="rounded-[24px] border border-white/15 bg-white/[0.055] p-6 shadow-xl backdrop-blur-xl">
+                    <p class="text-sm tracking-[.15em] text-white/60">PRODUCTS</p>
+                    <p class="mt-4 text-4xl font-semibold" th:text="${data.productCount}">0</p>
+                    <p class="mt-2 text-xs text-white/50" th:text="${data.userCount} + ' users'">0 users</p>
+                </article>
+            </div>
+
+            <!-- Charts -->
+            <div class="mt-7 grid grid-cols-1 gap-5 xl:grid-cols-2">
+                <section class="rounded-[28px] border border-white/15 bg-white/[0.055] p-6 shadow-xl backdrop-blur-xl">
+                    <h2 class="text-xl font-semibold">Monthly sales</h2>
+                    <p class="mt-1 text-sm text-white/55">Completed sales, last 12 months</p>
+                    <div class="relative mt-5 h-72"><canvas id="monthlySalesChart" aria-label="Monthly sales chart" role="img"></canvas></div>
+                </section>
+                <section class="rounded-[28px] border border-white/15 bg-white/[0.055] p-6 shadow-xl backdrop-blur-xl">
+                    <h2 class="text-xl font-semibold">Top-selling products</h2>
+                    <p class="mt-1 text-sm text-white/55">Units sold in completed sales</p>
+                    <div th:unless="${#lists.isEmpty(data.topProducts.labels)}" class="relative mt-5 h-72"><canvas id="topProductsChart" aria-label="Top-selling products chart" role="img"></canvas></div>
+                    <p th:if="${#lists.isEmpty(data.topProducts.labels)}" class="mt-5 flex h-72 items-center justify-center text-white/60">No sales to show yet.</p>
+                </section>
+            </div>
+
+            <div class="mt-7 grid grid-cols-1 gap-5 xl:grid-cols-2">
+                <!-- Low-stock alerts -->
+                <section class="rounded-[28px] border border-white/15 bg-white/[0.055] p-6 shadow-xl backdrop-blur-xl">
+                    <div class="mb-5 flex items-center justify-between">
+                        <h2 class="text-xl font-semibold"><i class="fa-solid fa-triangle-exclamation mr-2 text-amber-300"></i>Low-stock alerts</h2>
+                        <a th:href="@{/products}" class="text-sm text-red-200">View inventory</a>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="text-xs tracking-[.15em] text-white/60"><tr><th class="py-3">PRODUCT</th><th>BRAND</th><th class="text-right">STOCK</th></tr></thead>
+                            <tbody>
+                            <tr th:each="product : ${data.lowStockProducts}" class="border-t border-white/10">
+                                <td class="py-4"><a th:href="@{/products/detail/{id}(id=${product.idProd})}" th:text="${product.nombreProd}"></a></td>
+                                <td th:text="${product.marca}"></td>
+                                <td class="text-right">
+                                    <span th:if="${product.outOfStock}" class="rounded-full bg-red-600 px-3 py-1 text-xs font-bold tracking-[0.12em]">AGOTADO</span>
+                                    <span th:unless="${product.outOfStock}" class="font-semibold text-amber-200" th:text="${product.stock}"></span>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(data.lowStockProducts)}"><td colspan="3" class="py-10 text-center text-white/60">All products have enough stock.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Recent sales -->
+                <section class="rounded-[28px] border border-white/15 bg-white/[0.055] p-6 shadow-xl backdrop-blur-xl">
+                    <div class="mb-5 flex items-center justify-between"><h2 class="text-xl font-semibold">Recent sales</h2><a th:href="@{/sales}" class="text-sm text-red-200">View all sales</a></div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="text-xs tracking-[.15em] text-white/60"><tr><th class="py-3">SALE</th><th>DATE</th><th>SELLER</th><th class="text-right">TOTAL</th></tr></thead>
+                            <tbody>
+                            <tr th:each="sale : ${data.recentSales}" class="border-t border-white/10" th:classappend="${sale.estadoV} ? '' : ' text-white/50'">
+                                <td class="py-4"><a th:href="@{/sales/detail/{id}(id=${sale.idVenta})}" th:text="${'#' + sale.idVenta}"></a></td>
+                                <td th:text="${#temporals.format(sale.fecha, 'yyyy-MM-dd')}"></td>
+                                <td th:text="${sale.usuario.nombreUsuario + ' ' + sale.usuario.apellidoUsuario}"></td>
+                                <td class="text-right font-semibold" th:classappend="${sale.estadoV} ? ' text-green-200' : ' line-through'"
+                                    th:text="${'$ ' + #numbers.formatDecimal(sale.total, 1, 'COMMA', 2, 'POINT')}"></td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(data.recentSales)}"><td colspan="4" class="py-10 text-center text-white/60">No sales to show yet.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+    (function () {
+        if (typeof Chart === 'undefined') {
+            return;
+        }
+        const monthlyLabels = /*[[${data.monthlySales.labels}]]*/ [];
+        const monthlyValues = /*[[${data.monthlySales.values}]]*/ [];
+        const topLabels = /*[[${data.topProducts.labels}]]*/ [];
+        const topValues = /*[[${data.topProducts.values}]]*/ [];
+
+        Chart.defaults.color = 'rgba(255,255,255,0.65)';
+        Chart.defaults.font.family = 'Inter, sans-serif';
+        const grid = {color: 'rgba(255,255,255,0.08)'};
+        const money = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', maximumFractionDigits: 0});
+
+        new Chart(document.getElementById('monthlySalesChart'), {
+            type: 'bar',
+            data: {
+                labels: monthlyLabels,
+                datasets: [{label: 'Sales', data: monthlyValues, backgroundColor: 'rgba(239,68,68,0.75)', borderRadius: 8}]
+            },
+            options: {
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {display: false},
+                    tooltip: {callbacks: {label: function (ctx) { return money.format(ctx.parsed.y); }}}
+                },
+                scales: {
+                    x: {grid: grid},
+                    y: {grid: grid, beginAtZero: true, ticks: {callback: function (value) { return money.format(value); }}}
+                }
+            }
+        });
+
+        const topCanvas = document.getElementById('topProductsChart');
+        if (topCanvas) {
+            new Chart(topCanvas, {
+                type: 'bar',
+                data: {
+                    labels: topLabels,
+                    datasets: [{label: 'Units sold', data: topValues, backgroundColor: 'rgba(134,239,172,0.7)', borderRadius: 8}]
+                },
+                options: {
+                    indexAxis: 'y',
+                    maintainAspectRatio: false,
+                    plugins: {legend: {display: false}},
+                    scales: {x: {grid: grid, beginAtZero: true, ticks: {precision: 0}}, y: {grid: {display: false}}}
+                }
+            });
+        }
+    })();
+</script>
+</body>
+</html>

@@ -33,7 +33,7 @@
                             </p>
 
                             <div class="mt-8 flex flex-wrap gap-4">
-                                <a th:href="@{/login}"
+                                <a th:href="@{/login}" th:unless="${isAuthenticated}"
                                    class="inline-flex items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-[#b91c1c] to-[#ef4444] px-6 py-3 font-semibold text-white shadow-lg shadow-red-950/40 transition hover:from-[#991b1b] hover:to-[#dc2626]">
                                     <i class="fa-solid fa-right-to-bracket"></i>
                                     <span>Login</span>
