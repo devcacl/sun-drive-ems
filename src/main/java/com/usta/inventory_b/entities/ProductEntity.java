@@ -3,6 +3,7 @@ package com.usta.inventory_b.entities;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.ToString;
 
 import java.io.Serializable;
@@ -56,6 +57,8 @@ public class ProductEntity implements Serializable {
     @Column(name ="foto_url", length = 200)
     private String fotoUrl;
 
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     @OneToMany(mappedBy = "producto", fetch = FetchType.LAZY)
     private List<SaleDetailEntity> detalles = new ArrayList<>();
 
