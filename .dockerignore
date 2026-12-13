@@ -1,0 +1,12 @@
+# Keep the build context small and never send local secrets to the image.
+.git
+.github
+.idea
+.vscode
+target
+node_modules
+*.iml
+.env
+.env.*
+docs
+HELP.md
