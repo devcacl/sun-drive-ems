@@ -20,6 +20,9 @@
         <div th:if="${param.logout}" class="mt-6 rounded-xl bg-green-500/20 px-4 py-3 text-sm text-green-100">
             You have been logged out.
         </div>
+        <div th:if="${param.expired}" class="mt-6 rounded-xl bg-amber-500/20 px-4 py-3 text-sm text-amber-100">
+            Your account was changed by an administrator. Please log in again.
+        </div>
 
         <form th:action="@{/login}" method="post" class="mt-6 space-y-5">
             <label class="block text-sm text-white/75">Email

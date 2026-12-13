@@ -4,6 +4,7 @@ import com.usta.inventory_b.entities.UserEntity;
 import com.usta.inventory_b.models.services.RoleService;
 import com.usta.inventory_b.models.services.UserService;
 import com.usta.inventory_b.security.AppUserPrincipal;
+import com.usta.inventory_b.security.UserSessions;
 import jakarta.validation.Valid;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -25,11 +26,14 @@ public class UserController {
     private final UserService userService;
     private final RoleService roleService;
     private final SmartValidator validator;
+    private final UserSessions userSessions;
 
-    public UserController(UserService userService, RoleService roleService, SmartValidator validator) {
+    public UserController(UserService userService, RoleService roleService, SmartValidator validator,
+                          UserSessions userSessions) {
         this.userService = userService;
         this.roleService = roleService;
         this.validator = validator;
+        this.userSessions = userSessions;
     }
 
     @GetMapping
@@ -136,6 +140,12 @@ public class UserController {
             user.setPassword(null);
             return "users/userForm";
         }
+        // Anything that changes how this user logs in or what they may do ends their open
+        // sessions, so the change applies at once instead of at their next login.
+        boolean accessChanged = existing.isEstadoUsuario() != user.isEstadoUsuario()
+                || !Objects.equals(existing.getRol().getIdRol(), user.getRol().getIdRol())
+                || !existing.getEmail().equalsIgnoreCase(user.getEmail().trim())
+                || !keepPassword;
         existing.setNombreUsuario(user.getNombreUsuario());
         existing.setApellidoUsuario(user.getApellidoUsuario());
         existing.setEmail(user.getEmail());
@@ -150,6 +160,9 @@ public class UserController {
             user.setPassword(null);
             return "users/userForm";
         }
+        if (accessChanged) {
+            userSessions.expireAll(cedula);
+        }
         redirectAttributes.addFlashAttribute("mensajeExito", "User updated successfully");
         return "redirect:/users";
     }
@@ -163,6 +176,7 @@ public class UserController {
             return "redirect:/users";
         }
         UserEntity user = userService.toggleStatus(cedula);
+        userSessions.expireAll(cedula);
         redirectAttributes.addFlashAttribute("mensajeExito",
                 user.isEstadoUsuario() ? "User activated" : "User deactivated");
         return "redirect:/users";
@@ -177,6 +191,7 @@ public class UserController {
         }
         try {
             userService.delete(cedula);
+            userSessions.expireAll(cedula);
             redirectAttributes.addFlashAttribute("mensajeExito", "User deleted successfully");
         } catch (DataIntegrityViolationException exception) {
             redirectAttributes.addFlashAttribute("mensajeError",
