@@ -12,6 +12,7 @@ public interface UserService {
     public UserEntity findByEmail(String email);
     public boolean existsByEmail(String email);
     public void delete(Long cedula);
+    public UserEntity toggleStatus(Long cedula);
 
 
 }
