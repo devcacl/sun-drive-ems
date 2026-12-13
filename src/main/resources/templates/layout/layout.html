@@ -180,11 +180,13 @@
         </div>
 
         <div class="sidebar-admin-card bg-white/[0.035] rounded-2xl p-5 text-center border border-white/10 shadow-lg shadow-black/20 transition-all">
-            <p class="sidebar-section-title text-xs tracking-[0.25em] text-white/55">ADMIN</p>
+            <p class="sidebar-section-title text-xs tracking-[0.25em] text-white/55"
+               th:text="${isAdmin} ? 'ADMIN' : (${isSeller} ? 'SELLER' : 'GUEST')">GUEST</p>
             <div class="w-14 h-14 mx-auto mt-3 rounded-xl bg-white/10 border border-white/12 flex items-center justify-center text-xl text-white">
-                <i class="fa-solid fa-user-tie"></i>
+                <i class="fa-solid" th:classappend="${isAuthenticated} ? 'fa-user-tie' : 'fa-user'"></i>
             </div>
-            <p class="sidebar-profile mt-3 text-sm font-semibold text-white/86">Camilo Leon</p>
+            <p class="sidebar-profile mt-3 text-sm font-semibold text-white/86"
+               th:text="${currentUser != null} ? ${currentUser.fullName} : 'Not signed in'">Not signed in</p>
             <h2 class="sidebar-brand mt-2 text-xs tracking-[0.28em] font-brand text-white/80">SUN & DRIVE</h2>
         </div>
 
@@ -202,33 +204,35 @@
                 <span class="sidebar-text">HOME</span>
             </a>
 
-            <a th:href="@{/login}"
+            <a th:href="@{/login}" th:unless="${isAuthenticated}"
                class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl transition">
                 <i class="fa-solid fa-right-to-bracket"></i>
                 <span class="sidebar-text">LOGIN</span>
             </a>
 
-            <a th:href="@{/products}"
+            <a th:href="@{/products}" th:if="${isAdmin or isSeller}"
                class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl transition"
                th:classappend="${activeMenu=='products'} ? ' active-item'">
                 <i class="fa-solid fa-car"></i>
                 <span class="sidebar-text">PRODUCTS</span>
             </a>
 
-            <a th:href="@{/sales}"
-               class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl transition">
+            <a th:href="@{/sales}" th:if="${isAdmin or isSeller}"
+               class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl transition"
+               th:classappend="${activeMenu=='sales'} ? ' active-item'">
                 <i class="fa-solid fa-cart-shopping"></i>
                 <span class="sidebar-text">SALES</span>
             </a>
 
-            <a th:href="@{/users}"
-               class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl transition">
+            <a th:href="@{/users}" th:if="${isAdmin}"
+               class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl transition"
+               th:classappend="${activeMenu=='users'} ? ' active-item'">
                 <i class="fa-solid fa-users"></i>
                 <span class="sidebar-text">USERS</span>
             </a>
-
-            <a th:href="@{/dashboard}"
-               class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl transition">
+            <a th:href="@{/dashboard}" th:if="${isAdmin}"
+               class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl transition"
+               th:classappend="${activeMenu=='dashboard'} ? ' active-item'">
                 <i class="fa-solid fa-chart-line"></i>
                 <span class="sidebar-text">DASHBOARD</span>
             </a>
@@ -236,11 +240,14 @@
     </div>
 
     <div class="p-4">
-        <a th:href="@{/logout}"
-           class="logout-link flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.035] px-4 py-3 transition">
-            <i class="fa-solid fa-power-off text-xl"></i>
-            <span class="logout-label text-sm font-semibold tracking-[0.14em] text-white">LOG OUT</span>
-        </a>
+        <!-- Logout is a POST so another site cannot log the user out with a simple link (CSRF). -->
+        <form th:if="${isAuthenticated}" th:action="@{/logout}" method="post">
+            <button type="submit"
+                    class="logout-link flex w-full items-center gap-3 rounded-xl border border-white/10 bg-white/[0.035] px-4 py-3 text-left transition">
+                <i class="fa-solid fa-power-off text-xl"></i>
+                <span class="logout-label text-sm font-semibold tracking-[0.14em] text-white">LOG OUT</span>
+            </button>
+        </form>
     </div>
 </aside>
 

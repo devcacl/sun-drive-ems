@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/layout :: head}"></head>
+<body class="min-h-screen bg-[#07090d] text-white"
+      th:style="'background-image: linear-gradient(90deg, rgba(7,9,13,0.94) 0%, rgba(7,9,13,0.72) 42%, rgba(7,9,13,0.38) 100%), url(' + @{/images/indexImage.png} + '); background-size: cover; background-position: center; background-repeat: no-repeat; background-attachment: fixed;'">
+
+<main class="flex min-h-screen items-center justify-center px-6 py-10">
+    <section class="w-full max-w-md rounded-[28px] border border-white/15 bg-white/[0.055] p-8 shadow-2xl backdrop-blur-xl">
+        <div class="text-center">
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-xl border border-white/12 bg-white/10 text-xl">
+                <i class="fa-solid fa-user-lock"></i>
+            </div>
+            <h1 class="mt-5 font-brand text-2xl tracking-[0.12em]">SUN &amp; DRIVE</h1>
+            <p class="mt-2 font-data text-xs tracking-[.25em] text-red-200">ENTERPRISE MANAGEMENT SYSTEM</p>
+        </div>
+
+        <div th:if="${param.error}" class="mt-6 rounded-xl bg-red-500/20 px-4 py-3 text-sm text-red-100">
+            Invalid email or password, or the account is inactive.
+        </div>
+        <div th:if="${param.logout}" class="mt-6 rounded-xl bg-green-500/20 px-4 py-3 text-sm text-green-100">
+            You have been logged out.
+        </div>
+
+        <form th:action="@{/login}" method="post" class="mt-6 space-y-5">
+            <label class="block text-sm text-white/75">Email
+                <input type="email" name="email" required autofocus autocomplete="username"
+                       placeholder="name@company.com"
+                       class="mt-2 h-12 w-full rounded-xl border border-white/20 bg-black/25 px-4 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-red-500">
+            </label>
+            <label class="block text-sm text-white/75">Password
+                <input type="password" name="password" required autocomplete="current-password"
+                       class="mt-2 h-12 w-full rounded-xl border border-white/20 bg-black/25 px-4 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-red-500">
+            </label>
+            <button type="submit"
+                    class="flex h-12 w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-[#b91c1c] to-[#ef4444] px-6 font-semibold shadow-lg shadow-red-950/40 transition hover:from-[#991b1b] hover:to-[#dc2626]">
+                <i class="fa-solid fa-right-to-bracket"></i>
+                <span>Log in</span>
+            </button>
+        </form>
+
+        <a th:href="@{/}" class="mt-6 block text-center text-sm text-red-200">Back to home</a>
+    </section>
+</main>
+</body>
+</html>
