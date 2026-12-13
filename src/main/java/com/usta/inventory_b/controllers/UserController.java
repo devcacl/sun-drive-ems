@@ -91,10 +91,7 @@ public class UserController {
 
     @GetMapping("/edit/{cedula}")
     public String editForm(@PathVariable Long cedula, Model model) {
-        UserEntity user = userService.findByCedula(cedula);
-        // Never send the password hash back to the browser; a blank field means "keep it".
-        user.setPassword(null);
-        model.addAttribute("user", user);
+        model.addAttribute("user", formCopyOf(userService.findByCedula(cedula)));
         prepareForm(model, "Edit user", "/users/edit/" + cedula, "Update", true);
         return "users/userForm";
     }
@@ -186,6 +183,22 @@ public class UserController {
                     "This user has sales and cannot be deleted. Deactivate it instead.");
         }
         return "redirect:/users";
+    }
+
+    /**
+     * The form gets a copy, never the loaded entity: the entity is still managed by JPA, and
+     * clearing its password for the form could be saved to the database by a later flush.
+     * The copy also leaves the password empty, so the hash never reaches the browser.
+     */
+    private UserEntity formCopyOf(UserEntity user) {
+        UserEntity copy = new UserEntity();
+        copy.setCedula(user.getCedula());
+        copy.setNombreUsuario(user.getNombreUsuario());
+        copy.setApellidoUsuario(user.getApellidoUsuario());
+        copy.setEmail(user.getEmail());
+        copy.setEstadoUsuario(user.isEstadoUsuario());
+        copy.setRol(user.getRol());
+        return copy;
     }
 
     private void checkPasswordLength(String password, BindingResult result) {
