@@ -152,6 +152,19 @@ class SaleServiceImplTest {
     }
 
     @Test
+    void cancellingASaleWithSeveralProductsRestoresEachStock() {
+        ProductEntity car = data.product("Model 3", "10.00", 5);
+        ProductEntity bike = data.product("E-bike", "4.00", 7);
+        SaleEntity sale = saleService.registerSale(seller.getCedula(),
+                List.of(new SaleLineRequest(bike.getIdProd(), 2), new SaleLineRequest(car.getIdProd(), 1)));
+
+        saleService.cancelSale(sale.getIdVenta());
+
+        assertThat(productDao.findById(car.getIdProd()).orElseThrow().getStock()).isEqualTo(5);
+        assertThat(productDao.findById(bike.getIdProd()).orElseThrow().getStock()).isEqualTo(7);
+    }
+
+    @Test
     void aCancelledSaleCannotBeCancelledAgain() {
         ProductEntity car = data.product("Model 3", "10.00", 5);
         SaleEntity sale = saleService.registerSale(seller.getCedula(),

@@ -19,6 +19,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 @Service
 public class SaleServiceImpl implements SaleService {
@@ -138,10 +139,16 @@ public class SaleServiceImpl implements SaleService {
         if (!sale.isEstadoV()) {
             throw new BusinessException("Sale #" + id + " is already cancelled.");
         }
+        // Same lock order as registerSale (product id ascending), so a cancellation and a new
+        // sale that touch the same products can never wait on each other.
+        Map<Long, Integer> returned = new TreeMap<>();
         for (SaleDetailEntity detail : sale.getDetalleVentas()) {
-            ProductEntity product = productDao.findByIdForUpdate(detail.getProducto().getIdProd())
+            returned.merge(detail.getProducto().getIdProd(), detail.getCantidad(), Integer::sum);
+        }
+        for (Map.Entry<Long, Integer> entry : returned.entrySet()) {
+            ProductEntity product = productDao.findByIdForUpdate(entry.getKey())
                     .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
-            product.setStock(product.getStock() + detail.getCantidad());
+            product.setStock(product.getStock() + entry.getValue());
         }
         sale.setEstadoV(false);
         return sale;
